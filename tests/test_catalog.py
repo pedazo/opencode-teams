@@ -90,6 +90,22 @@ class CatalogTest(unittest.TestCase):
         self.args.interactive = False
         self.assertIsNone(catalog.choose_variant(self.args, "openai/sol", ("high",)))
 
+    def test_gateway_models_keep_their_slashes(self):
+        self.data["data"].append({"enabled": True, "providerID": "openrouter",
+                                  "id": "anthropic/claude-sonnet-5.5", "variants": [{"id": "high"}]})
+        self.data["data"].append({"enabled": True, "providerID": "openrouter",
+                                  "id": "~openai/gpt-sol-latest", "variants": []})
+        models = self.discover()
+        self.assertEqual(models["openrouter/anthropic/claude-sonnet-5.5"], ("high",))
+        self.assertEqual(models["openrouter/~openai/gpt-sol-latest"], ())
+
+    def test_model_ref_accepts_gateway_ids_and_variants(self):
+        self.assertTrue(catalog.MODEL_REF_RE.fullmatch("openrouter/anthropic/claude-sonnet-5.5#high"))
+        self.assertTrue(catalog.MODEL_REF_RE.fullmatch("openai/gpt-6.2-sol"))
+        self.assertFalse(catalog.MODEL_REF_RE.fullmatch("openai/gpt-6.2-sol#high\nmodel: bad"))
+        self.assertFalse(catalog.MODEL_REF_RE.fullmatch("openai/"))
+        self.assertFalse(catalog.MODEL_REF_RE.fullmatch("openrouter//x"))
+
     def test_no_variants_are_explicit_in_interactive_flow(self):
         output = io.StringIO()
         with redirect_stdout(output):

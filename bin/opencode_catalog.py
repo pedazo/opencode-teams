@@ -13,8 +13,12 @@ import tempfile
 import time
 from urllib.parse import urlencode
 
-MODEL_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:/-]*$")
-MODEL_REF_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._:/-]*)(?:#([A-Za-z0-9][A-Za-z0-9._:-]*))?$")
+# The provider ends at the first "/"; the model part may contain further "/"
+# segments (gateways such as openrouter/anthropic/claude-sonnet-5.5) and may
+# start a segment with "~" (openrouter's "-latest" aliases).
+MODEL_PART = r"[A-Za-z0-9~][A-Za-z0-9._:~-]*(?:/[A-Za-z0-9~][A-Za-z0-9._:~-]*)*"
+MODEL_ID_RE = re.compile(rf"^[A-Za-z0-9][A-Za-z0-9._-]*/{MODEL_PART}$")
+MODEL_REF_RE = re.compile(rf"^([A-Za-z0-9][A-Za-z0-9._-]*/{MODEL_PART})(?:#([A-Za-z0-9][A-Za-z0-9._:-]*))?$")
 VARIANT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 
 
